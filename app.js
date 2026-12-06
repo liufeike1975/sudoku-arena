@@ -52,7 +52,7 @@ function render(){
  const board=$('board');board.innerHTML='';
  let counts=Array(10).fill(0);values.forEach(v=>{if(v)counts[v]++});
  for(let id=0;id<81;id++){let r=Math.floor(id/9),c=id%9,el=document.createElement('div');el.className='cell';if(given[id])el.classList.add('given');if(id===selected)el.classList.add('selected');if(selected>=0&&values[selected]&&values[id]===values[selected])el.classList.add('same');if(selected>=0&&(Math.floor(selected/9)===r||selected%9===c||Math.floor(selected/27)===Math.floor(id/27)&&Math.floor(selected%9/3)===Math.floor(c/3)))el.classList.add('peer');
-  let v=values[id];if(v){el.innerHTML='<span class="v">'+v+'</span>';if(!given[id]&&solution[id]!==v)el.classList.add('conflict')}
+  let v=values[id];if(v){el.innerHTML='<span class="v">'+v+'</span>';if(!given[id]&&solution.flat()[id]!==v)el.classList.add('conflict')}
   else {let ns=notes[id];if(ns.length){let d=document.createElement('div');d.className='notes';for(let n=1;n<=9;n++){let s=document.createElement('span');s.textContent=ns.includes(n)?n:'';d.appendChild(s)}el.appendChild(d)}}
   el.addEventListener('click',()=>{selected=id;render()});board.appendChild(el)
  }
@@ -70,8 +70,8 @@ function snapshot(){history.push({values:[...values],notes:notes.map(a=>[...a])}
 function input(n){if(selected<0||given[selected]||finished)return;let count=values.filter(v=>v===n).length;if(count>=9&&!noteMode)return;snapshot();if(noteMode){let a=notes[selected];notes[selected]=a.includes(n)?a.filter(x=>x!==n):[...a,n].sort();}else{values[selected]=n;notes[selected]=[]}render();saveState()}
 function erase(){if(selected<0||given[selected]||finished)return;snapshot();values[selected]=0;notes[selected]=[];render();saveState()}
 function undo(){let h=history.pop();if(!h)return;values=h.values;notes=h.notes;render();saveState()}
-function check(){if(finished)return;let wrong=0;for(let i=0;i<81;i++)if(values[i]&&values[i]!==solution[i])wrong++;mistakes+=wrong;if(wrong){toast(`目前有 ${wrong} 格與解答不同`);render();return}if(values.every(Boolean)){finished=true;clearInterval(tick);recordResult();toast('恭喜完成！成績已保存');}else toast('目前已填數字都正確，繼續加油！');render()}
-function hint(){if(selected<0||given[selected]||finished){toast('請先選擇一個空格');return}snapshot();values[selected]=solution[selected];notes[selected]=[];render();saveState();toast('已填入此格正確答案')}
+function check(){if(finished)return;let wrong=0;for(let i=0;i<81;i++)if(values[i]&&values[i]!==solution.flat()[i])wrong++;mistakes+=wrong;if(wrong){toast(`目前有 ${wrong} 格與解答不同`);render();return}if(values.every(Boolean)){finished=true;clearInterval(tick);recordResult();toast('恭喜完成！成績已保存');}else toast('目前已填數字都正確，繼續加油！');render()}
+function hint(){if(selected<0||given[selected]||finished){toast('請先選擇一個空格');return}snapshot();values[selected]=solution.flat()[selected];notes[selected]=[];render();saveState();toast('已填入此格正確答案')}
 function showSolution(){values=[...solution.flat()];notes=Array.from({length:81},()=>[]);finished=true;clearInterval(tick);render();toast('已顯示解答')}
 function restart(){values=[...puzzle.flat()];notes=Array.from({length:81},()=>[]);history=[];selected=-1;mistakes=0;finished=false;seconds=0;$('timer').textContent='00:00';startClock();render();saveState()}
 function toast(s){let t=$('toast');t.textContent=s;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),1800)}
