@@ -11,16 +11,88 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <title>數獨競賽練習室</title>
 <style>
-:root{color-scheme:dark;--bg:#101827;--panel:#1b293b;--panel2:#24354a;--line:#52657b;--accent:#8bd3ff;--text:#f3f7fb;--muted:#a9b7c7;--bad:#ff7373;--good:#8de0ad}
+:root{color-scheme:dark;--bg:#101827;--panel:#1b293b;--panel2:#24354a;--line:#52657b;--accent:#8bd3ff;--text:#f3f7fb;--muted:#a9b7c7;--bad:#ff7373;--good:#8de0ad;--player-number:#8bd3ff}
 *{box-sizing:border-box}body{margin:0;background:linear-gradient(160deg,#101827,#17283c);color:var(--text);font:16px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;min-height:100vh;padding:env(safe-area-inset-top) 12px env(safe-area-inset-bottom)}
 main{max-width:620px;margin:auto;padding:14px 0 28px}.top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}h1{font-size:21px;margin:0}.sub{font-size:12px;color:var(--muted);margin-top:4px}
 select,button{font:inherit;color:var(--text);border:1px solid var(--line);background:var(--panel2);border-radius:12px;padding:10px 12px}button{cursor:pointer}button:active{transform:scale(.98)}button.primary{background:#23618a;border-color:#3987b6}button:disabled{opacity:.4}
 .panel{background:rgba(27,41,59,.94);border:1px solid #33475e;border-radius:16px;padding:12px;margin:10px 0}
 .controls{display:grid;grid-template-columns:1fr 1fr;gap:8px}.controls label{display:block;font-size:12px;color:var(--muted);margin-bottom:4px}.controls select{width:100%}
 .status{display:flex;justify-content:space-between;align-items:center;color:var(--muted);font-size:13px}.status strong{color:var(--text);font-variant-numeric:tabular-nums}
-#boardWrap{position:relative;margin:12px auto;max-width:520px;display:grid;grid-template-columns:22px 1fr 22px;grid-template-rows:22px 1fr 22px;gap:2px}
-#topClues{grid-column:2;grid-row:1}#leftClues{grid-column:1;grid-row:2}#board{grid-column:2;grid-row:2;display:grid;grid-template-columns:repeat(9,1fr);aspect-ratio:1;border:2px solid #c0d0df;position:relative;background:#f5f8fc;overflow:hidden}
-.cell{border:1px solid #c3ceda;display:flex;align-items:center;justify-content:center;color:#142235;font-size:clamp(17px,5vw,26px);font-weight:550;position:relative;user-select:none;touch-action:manipulation}
+
+#boardWrap{
+  position:relative;
+  margin:12px auto;
+  width:min(100%,566px);
+  display:grid;
+  grid-template-columns:23px minmax(0,1fr) 23px;
+  grid-template-rows:23px minmax(0,1fr) 23px;
+  gap:0;
+}
+
+#topClues{
+  grid-column:2;
+  grid-row:1;
+}
+
+#leftClues{
+  grid-column:1;
+  grid-row:2;
+}
+
+#board{
+  grid-column:2;
+  grid-row:2;
+  display:grid;
+  grid-template-columns:repeat(9,minmax(0,1fr));
+  grid-template-rows:repeat(9,minmax(0,1fr));
+  aspect-ratio:1;
+  width:100%;
+  border:2px solid #c0d0df;
+  position:relative;
+  background:#f5f8fc;
+  overflow:hidden;
+  box-sizing:border-box;
+}
+
+#rightClues{
+  grid-column:3;
+  grid-row:2;
+}
+
+#bottomClues{
+  grid-column:2;
+  grid-row:3;
+}
+
+#topClues,
+#bottomClues{
+  display:grid;
+  grid-template-columns:repeat(9,minmax(0,1fr));
+  align-items:center;
+  justify-items:center;
+}
+
+#leftClues,
+#rightClues{
+  display:grid;
+  grid-template-rows:repeat(9,minmax(0,1fr));
+  align-items:center;
+  justify-items:center;
+}
+
+.clues{
+  color:#f5d28b;
+  font-size:12px;
+  font-weight:700;
+  min-width:0;
+  min-height:0;
+}
+
+.clues span{
+  min-width:0;
+  text-align:center;
+}
+.cell{border:1px solid #c3ceda;display:flex;align-items:center;justify-content:center;color:#8bd3ff;font-size:clamp(17px,5vw,26px);font-weight:550;position:relative;user-select:none;touch-action:manipulation}
 .cell:nth-child(3n){border-right:2px solid #61758b}.cell:nth-child(9n){border-right:0}.cell:nth-child(n+19):nth-child(-n+27),.cell:nth-child(n+46):nth-child(-n+54){border-bottom:2px solid #61758b}
 .cell.given{font-weight:800;color:#263b52;background:#e9eff6}.cell.selected{background:#b9e5ff!important}.cell.same{background:#dceffc}.cell.peer{background:#edf3f8}.cell.conflict{color:#d32735!important;background:#ffe0e0}.cell.note{font-size:9px;display:grid;grid-template-columns:repeat(3,1fr);padding:2px}.cell .notes{display:grid;grid-template-columns:repeat(3,1fr);width:100%;height:100%;font-size:clamp(7px,2vw,10px);color:#546b83;align-items:center;text-align:center}
 .clues{display:flex;align-items:center;justify-content:space-around;color:#f5d28b;font-size:12px;font-weight:700}.clues.vertical{flex-direction:column}.clues span{min-width:14px;text-align:center}
